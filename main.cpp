@@ -2,9 +2,7 @@
 
 #include <iostream>
 
-using std::cin;
-using std::cout;
-using std::optional;
+using namespace std;
 
 void printResult(const char* label, const optional<Money>& result) {
     cout << label;

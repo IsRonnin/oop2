@@ -4,13 +4,15 @@
 #include <iosfwd>
 #include <optional>
 
+using namespace std;
+
 using Byte = unsigned char;
 
 class Money {
     long* rubles_ = nullptr;
     Byte* kopecks_ = nullptr;
     long long total() const;
-    static std::optional<Money> fromTotal(long long total);
+    static optional<Money> fromTotal(long long total);
 
 public:
     Money() = default;
@@ -20,12 +22,12 @@ public:
     ~Money();
     Money& operator=(const Money& other);
     Money& operator=(Money&& other) noexcept;
-    std::optional<Money> operator+(const Money& other) const;
-    std::optional<Money> operator-(const Money& other) const;
-    std::optional<Money> operator*(int factor) const;
-    std::optional<Money> operator/(int divisor) const;
+    optional<Money> operator+(const Money& other) const;
+    optional<Money> operator-(const Money& other) const;
+    optional<Money> operator*(int factor) const;
+    optional<Money> operator/(int divisor) const;
     bool operator==(const Money& other) const;
-    std::strong_ordering operator<=>(const Money& other) const;
-    friend std::istream& operator>>(std::istream& input, Money& money);
-    friend std::ostream& operator<<(std::ostream& output, const Money& money);
+    strong_ordering operator<=>(const Money& other) const;
+    friend istream& operator>>(istream& input, Money& money);
+    friend ostream& operator<<(ostream& output, const Money& money);
 };

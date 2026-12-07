@@ -8,15 +8,11 @@
 #include <string_view>
 #include <utility>
 
-using std::istream;
-using std::optional;
-using std::ostream;
-using std::string;
-using std::string_view;
+using namespace std;
 
 namespace {
-constexpr long long maxWhole = std::numeric_limits<long>::max();
-constexpr long long safeWhole = std::numeric_limits<long long>::max() / 200;
+constexpr long long maxWhole = numeric_limits<long>::max();
+constexpr long long safeWhole = numeric_limits<long long>::max() / 200;
 constexpr long long limit = (maxWhole < safeWhole ? maxWhole : safeWhole) * 100;
 }
 
@@ -26,7 +22,7 @@ long long Money::total() const {
 
 optional<Money> Money::fromTotal(long long total) {
     if (total < -limit || total > limit) {
-        return std::nullopt;
+        return nullopt;
     }
 
     long long rubles = total / 100;
@@ -47,7 +43,7 @@ Money::Money(long rubles, Byte kopecks) : Money() {
     }
     const long long amount = rubles * 100LL + (rubles < 0 ? -kopecks : kopecks);
     if (auto result = fromTotal(amount)) {
-        *this = std::move(*result);
+        *this = move(*result);
     }
 }
 
@@ -59,8 +55,8 @@ Money::Money(const Money& other) : Money() {
 }
 
 Money::Money(Money&& other) noexcept
-    : rubles_(std::exchange(other.rubles_, nullptr)),
-      kopecks_(std::exchange(other.kopecks_, nullptr)) {}
+    : rubles_(exchange(other.rubles_, nullptr)),
+      kopecks_(exchange(other.kopecks_, nullptr)) {}
 
 Money::~Money() {
     delete rubles_;
@@ -72,8 +68,8 @@ Money& Money::operator=(const Money& other) {
 }
 
 Money& Money::operator=(Money&& other) noexcept {
-    std::swap(rubles_, other.rubles_);
-    std::swap(kopecks_, other.kopecks_);
+    swap(rubles_, other.rubles_);
+    swap(kopecks_, other.kopecks_);
     return *this;
 }
 
@@ -89,14 +85,14 @@ optional<Money> Money::operator*(int factor) const {
     const long long amount = total();
     const long long magnitude = factor < 0 ? -1LL * factor : factor;
     if (magnitude != 0 && (amount > limit / magnitude || amount < -limit / magnitude)) {
-        return std::nullopt;
+        return nullopt;
     }
     return fromTotal(amount * factor);
 }
 
 optional<Money> Money::operator/(int divisor) const {
     if (divisor == 0) {
-        return std::nullopt;
+        return nullopt;
     }
     const long long amount = total();
     const long long magnitude = divisor < 0 ? -1LL * divisor : divisor;
@@ -109,7 +105,7 @@ bool Money::operator==(const Money& other) const {
     return total() == other.total();
 }
 
-std::strong_ordering Money::operator<=>(const Money& other) const {
+strong_ordering Money::operator<=>(const Money& other) const {
     return total() <=> other.total();
 }
 
@@ -136,13 +132,13 @@ istream& operator>>(istream& input, Money& money) {
             return false;
         }
         const auto end = digits.data() + digits.size();
-        const auto result = std::from_chars(digits.data(), end, value);
-        return result.ec == std::errc{} && result.ptr == end;
+        const auto result = from_chars(digits.data(), end, value);
+        return result.ec == errc{} && result.ptr == end;
     };
 
     if (!parse(whole, rubles) || rubles > limit / 100
         || (dot != string_view::npos && (fraction.size() > 2 || !parse(fraction, kopecks)))) {
-        input.setstate(std::ios::failbit);
+        input.setstate(ios::failbit);
         return input;
     }
     if (fraction.size() == 1) {
@@ -151,9 +147,9 @@ istream& operator>>(istream& input, Money& money) {
 
     const long long amount = rubles * 100 + kopecks;
     if (auto result = Money::fromTotal(negative ? -amount : amount)) {
-        money = std::move(*result);
+        money = move(*result);
     } else {
-        input.setstate(std::ios::failbit);
+        input.setstate(ios::failbit);
     }
     return input;
 }
